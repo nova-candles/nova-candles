@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA | Handcrafted Luxury Soy Candles</title>
+    <!-- LineIcons & Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            // ضع مفتاح Public Key الخاص بك هنا بعد التسجيل في EmailJS
+            emailjs.init("vbY6Vfy6J5MLMr-X-");
+        })();
+    </script>
+
+    <!-- html2pdf Library for Direct PDF Download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Montserrat', sans-serif; background-color: #fdfbf7; color: #1c1c1c; line-height: 1.6; overflow-x: hidden; transition: all 0.3s ease; }
+        
+        /* Arabic Font Support Class */
+        body.lang-ar { font-family: 'Amiri', 'Montserrat', serif; direction: rtl; }
+
+        /* ================= WELCOME SCREEN ================= */
+        #welcome-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; z-index: 9999; padding: 20px; overflow: hidden;
+            transition: transform 1.2s cubic-bezier(0.77, 0, 0.175, 1), opacity 1s ease;
+            background-color: #0d0d0d; color: #ffffff;
+        }
+        #welcome-screen.hidden { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+        .bg-video {
+            position: absolute; top: 50%; left: 50%; min-width: 100%; min-height: 100%;
+            z-index: -2; transform: translate(-50%, -50%); object-fit: cover;
+            filter: brightness(0.4) contrast(1.1);
+        }
+        .video-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.85) 100%); z-index: -1; }
+        .welcome-content { max-width: 650px; z-index: 2; animation: fadeIn 1.5s ease-in-out; }
+        .brand-tag { font-size: 11px; letter-spacing: 8px; text-transform: uppercase; color: #d4af37; margin-bottom: 20px; font-weight: 500; }
+        .welcome-title { font-family: 'Cinzel', serif; font-size: 72px; font-weight: 700; letter-spacing: 18px; color: #ffffff; margin-bottom: 10px; }
+        .arabic-sub { font-family: 'Amiri', serif; font-size: 22px; color: #e0d0b8; margin-bottom: 35px; font-style: italic; }
+        .welcome-desc { font-size: 13px; color: #cccccc; font-weight: 300; letter-spacing: 1.5px; margin-bottom: 45px; }
+        .btn-cinematic {
+            display: inline-block; padding: 18px 45px; background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: #ffffff;
+            font-size: 11px; font-weight: 600; letter-spacing: 6px; text-transform: uppercase;
+            border: 1px solid rgba(212, 175, 55, 0.5); cursor: pointer; transition: all 0.4s ease;
+        }
+        .btn-cinematic:hover { background: #d4af37; color: #000; border-color: #d4af37; box-shadow: 0 0 25px rgba(212, 175, 55, 0.6); }
+
+        /* ================= MAIN CONTENT ================= */
+        #main-content { opacity: 0; min-height: 100vh; transition: opacity 1s ease 0.5s; }
+        #main-content.visible { opacity: 1; }
+
+        /* Header Navigation */
+        header {
+            position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between;
+            align-items: center; padding: 18px 8%; background: rgba(253, 251, 247, 0.95);
+            backdrop-filter: blur(10px); border-bottom: 1px solid #eae5dd;
+        }
+        .logo { font-family: 'Cinzel', serif; font-size: 28px; font-weight: 700; letter-spacing: 6px; color: #111; text-decoration: none; }
+        .nav-right { display: flex; align-items: center; gap: 20px; }
+        .lang-switch {
+            background: transparent; border: 1px solid #c5a880; color: #8b6b4d; padding: 5px 14px;
+            font-size: 11px; font-weight: 600; letter-spacing: 2px; cursor: pointer; border-radius: 20px;
+            transition: all 0.3s;
+        }
+        .lang-switch:hover { background: #8b6b4d; color: #fff; }
+
+        /* Features Bar */
+        .features { display: flex; justify-style: space-around; flex-wrap: wrap; padding: 20px 8%; background-color: #f4eee7; border-bottom: 1px solid #eae2d6; }
+        .feature-item { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: #666; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+
+        /* Products Section Header */
+        .products-section { padding: 60px 8% 100px; text-align: center; }
+        .section-header h2 { font-family: 'Cinzel', serif; font-size: 32px; letter-spacing: 5px; margin-bottom: 12px; font-weight: 600; color: #111; }
+        .section-header p { font-size: 14px; color: #777; font-weight: 300; margin-bottom: 40px; }
+
+        /* Category Filter Buttons */
+        .filter-container { display: flex; justify-content: center; gap: 15px; margin-bottom: 45px; flex-wrap: wrap; }
+        .filter-btn {
+            background: transparent; border: none; padding: 8px 22px; font-size: 12px;
+            letter-spacing: 2px; text-transform: uppercase; color: #777; cursor: pointer;
+            border-bottom: 2px solid transparent; transition: all 0.3s;
+        }
+        .filter-btn.active, .filter-btn:hover { color: #111; border-color: #8b6b4d; font-weight: 600; }
+
+        /* Products Grid UI */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; }
+        .card {
+            background: #ffffff; border: 1px solid #f0eae1; border-radius: 4px; padding: 18px;
+            text-align: center; position: relative; transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.06); border-color: #e2d7c7; }
+        
+        .img-container {
+            width: 100%; height: 340px; overflow: hidden; background-color: #f8f6f2;
+            position: relative; border-radius: 2px; margin-bottom: 20px;
+        }
+        .card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+        .card:hover img { transform: scale(1.06); }
+        
+        .badge-stock {
+            position: absolute; top: 12px; left: 12px; padding: 4px 12px; font-size: 10px;
+            text-transform: uppercase; letter-spacing: 1.5px; background: rgba(255, 255, 255, 0.9);
+            color: #2e7d32; border-radius: 20px; font-weight: 600; backdrop-filter: blur(4px);
+        }
+        
+        .rating { color: #d4af37; font-size: 12px; margin-bottom: 8px; }
+        .card h3 { font-family: 'Cinzel', serif; font-size: 20px; letter-spacing: 1.5px; margin-bottom: 8px; color: #111; }
+        .card .desc { font-size: 13px; color: #777; margin-bottom: 12px; font-weight: 300; height: 38px; overflow: hidden; }
+        .card .price { font-size: 18px; font-weight: 600; color: #111; margin-bottom: 20px; }
+        
+        .btn-actions { display: flex; gap: 10px; }
+        .btn-card {
+            flex: 2; padding: 12px 0; background: #111; color: #fff; text-decoration: none;
+            font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+            border-radius: 2px; transition: background 0.3s; display: flex; justify-content: center; align-items: center; gap: 6px; border:none; cursor:pointer;
+        }
+        .btn-card:hover { background: #8b6b4d; }
+        .btn-quick {
+            flex: 1; padding: 12px 0; background: transparent; border: 1px solid #111; color: #111;
+            font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.3s;
+        }
+        .btn-quick:hover { background: #111; color: #fff; }
+
+        /* Modals (Quick View & Checkout) */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7);
+            display: flex; justify-content: center; align-items: center; z-index: 10000; opacity: 0;
+            pointer-events: none; transition: opacity 0.3s ease;
+        }
+        .modal.active { opacity: 1; pointer-events: all; }
+        .modal-content {
+            background: #fff; padding: 35px; max-width: 500px; width: 90%; border-radius: 4px;
+            position: relative; text-align: center; max-height: 90vh; overflow-y: auto;
+        }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 22px; cursor: pointer; color: #777; }
+
+        /* Order Form Styling */
+        .form-group { margin-bottom: 15px; text-align: right; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #333; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 10px; border: 1px solid #e0d5c5; border-radius: 2px; font-family: inherit; font-size: 13px; background: #faf8f5;
+        }
+        .summary-box { background: #f8f6f2; padding: 15px; border-radius: 2px; margin: 15px 0; font-size: 13px; text-align: right; }
+        .summary-line { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .total-line { font-weight: bold; font-size: 15px; border-top: 1px solid #e2d7c7; padding-top: 8px; margin-top: 6px; }
+
+        /* Luxury Printable Invoice Styling */
+        .invoice-card {
+            background: #fdfbf7; border: 1px solid #eae2d6; padding: 30px; text-align: right; direction: rtl; font-family: 'Amiri', serif; border-radius: 4px;
+        }
+        .invoice-header { text-align: center; border-bottom: 2px solid #c5a880; padding-bottom: 15px; margin-bottom: 20px; }
+        .invoice-header h2 { font-family: 'Cinzel', serif; font-size: 32px; letter-spacing: 6px; margin-bottom: 2px; color: #111; }
+        .invoice-header p.tagline { font-size: 11px; color: #8b6b4d; letter-spacing: 2px; text-transform: uppercase; }
+        .inv-bar { background: #111; color: #fff; padding: 8px 15px; display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 20px; border-radius: 2px; }
+        .inv-bar span.num { color: #d4af37; font-weight: bold; }
+        .invoice-details table { width: 100%; border-collapse: collapse; margin: 20px 0; background: #fff; border: 1px solid #eae2d6; }
+        .invoice-details th, .invoice-details td { border: 1px solid #f0eae1; padding: 10px; text-align: right; font-size: 13px; }
+        .invoice-details th { background: #f4eee7; color: #111; }
+        .care-instructions { background: #f8f6f2; border-right: 4px solid #8b6b4d; padding: 12px 15px; margin-top: 20px; font-size: 12px; color: #555; text-align: right; }
+        .care-instructions h4 { color: #8b6b4d; margin-bottom: 5px; font-size: 13px; }
+
+        /* Footer */
+        footer { text-align: center; padding: 40px 20px; background: #111111; color: #888; font-size: 12px; letter-spacing: 1px; }
+        footer .footer-logo { font-family: 'Cinzel', serif; font-size: 24px; color: #fff; letter-spacing: 4px; margin-bottom: 15px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 768px) {
+            .welcome-title { font-size: 48px; letter-spacing: 10px; }
+            header { padding: 15px 5%; }
+            .products-section { padding: 40px 5% 60px; }
+        }
+    </style>
+</head>
+<body class="lang-en">
+
+    <!-- Welcome Screen -->
+    <div id="welcome-screen">
+        <video class="bg-video" autoplay muted loop playsinline>
+            <source src="https://assets.mixkit.co/videos/preview/mixkit-candle-flame-in-the-dark-40103-large.mp4" type="video/mp4">
+        </video>
+        <div class="video-overlay"></div>
+
+        <div class="welcome-content">
+            <div class="brand-tag" data-en="LUXURY HANDCRAFTED CANDLES" data-ar="شموع مصنعة يدوياً بفاخريّة">LUXURY HANDCRAFTED CANDLES</div>
+            <div class="welcome-title">NOVA</div>
+            <div class="arabic-sub" data-en="Warm touches that illuminate your world" data-ar="لمسات دافئة تضيء أركان عالمك">لمسات دافئة تضيء أركان عالمك</div>
+            <p class="welcome-desc" data-en="Elegantly hand-poured natural soy candles designed to illuminate your sanctuary." data-ar="شموع صويا طبيعية سُكبت يدوياً بكل حب لتعطر وتضيء مساحتك الخاصة.">Elegantly hand-poured natural soy candles designed to illuminate your sanctuary.</p>
+            <button class="btn-cinematic" onclick="enterStore()" data-en="EXPLORE COLLECTION" data-ar="استكشف المجموعات">EXPLORE COLLECTION</button>
+        </div>
+    </div>
+
+    <!-- Main Website Content -->
+    <div id="main-content">
+        
+        <!-- Header Nav -->
+        <header>
+            <a href="#" class="logo">NOVA</a>
+            <div class="nav-right">
+                <button class="lang-switch" onclick="toggleLanguage()">AR / EN</button>
+            </div>
+        </header>
+
+        <!-- Features Bar -->
+        <div class="features">
+            <div class="feature-item" data-en="🌿 100% Natural Soy Wax" data-ar="🌿 شمع صويا طبيعي 100%">🌿 100% Natural Soy Wax</div>
+            <div class="feature-item" data-en="✨ Hand-Poured with Care" data-ar="✨ صُنِعت وصُبّت يدوياً بكل حب">✨ Hand-Poured with Care</div>
+            <div class="feature-item" data-en="🪵 Premium Wooden Wicks" data-ar="🪵 فتيل خشب طبيعي فاخر">🪵 Premium Wooden Wicks</div>
+        </div>
+
+        <!-- Products Section -->
+        <section class="products-section" id="shop">
+            <div class="section-header">
+                <h2 data-en="SIGNATURE COLLECTION" data-ar="المجموعة المميزة">SIGNATURE COLLECTION</h2>
+                <p data-en="Discover scents handcrafted to evoke emotion and elegance." data-ar="اكتشف العطور المصممة يدوياً لتخلق أجواءً فريدة من الهدوء والأناقة.">Discover scents handcrafted to evoke emotion and elegance.</p>
+            </div>
+
+            <!-- Categories Filter -->
+            <div class="filter-container">
+                <button class="filter-btn active" onclick="filterProducts('all', event)" data-en="All Scents" data-ar="جميع العطور">All Scents</button>
+                <button class="filter-btn" onclick="filterProducts('oriental', event)" data-en="Oriental & Oud" data-ar="العود والروائح الشرقية">Oriental & Oud</button>
+                <button class="filter-btn" onclick="filterProducts('sweet', event)" data-en="Warm & Sweet" data-ar="الفانيليا والروائح الدافئة">Warm & Sweet</button>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="grid">
+                
+                <!-- 1. Marshmallow Dream -->
+                <div class="card" data-category="sweet">
+                    <div class="img-container">
+                        <span class="badge-stock" data-en="In Stock" data-ar="متوفر">In Stock</span>
+                        <img src="./marshmallow.jpeg" alt="NOVA Marshmallow Dream">
+                    </div>
+                    <div class="rating">★★★★★</div>
+                    <h3 data-en="Marshmallow Dream" data-ar="مارشملو دريم">Marshmallow Dream</h3>
+                    <p class="desc" data-en="Sweet marshmallow scent in a crystal clear glass jar with bamboo lid." data-ar="عبق المارشملو السكري الناعم في وعاء زجاجي نقي مع غطاء خيزران.">Sweet marshmallow scent in a crystal clear glass jar with bamboo lid.</p>
+                    <p class="price" data-en="EGP 230" data-ar="230 ج.م">EGP 230</p>
+                    <div class="btn-actions">
+                        <button class="btn-card" onclick="openCheckout('Marshmallow Dream', 230)" data-en="ORDER NOW" data-ar="اطلب الآن">ORDER NOW</button>
+                        <button class="btn-quick" onclick="openModal('Marshmallow Dream', 'شمع صويا طبيعي 100% برائحة المارشملو الحلوة، مصبوبة في برطمان زجاجي فاخر مع غطاء خشب بامبو.', '230 ج.م')" data-en="QUICK VIEW" data-ar="التفاصيل">QUICK VIEW</button>
+                    </div>
+                </div>
+
+                <!-- 2. Oud -->
+                <div class="card" data-category="oriental">
+                    <div class="img-container">
+                        <span class="badge-stock" data-en="In Stock" data-ar="متوفر">In Stock</span>
+                        <img src="./oud.jpeg" alt="NOVA Oud">
+                    </div>
+                    <div class="rating">★★★★★</div>
+                    <h3 data-en="Royal Oud" data-ar="العود الفاخر">Royal Oud</h3>
+                    <p class="desc" data-en="Rich oriental oud in a handcrafted wooden vessel with a crackling wooden wick." data-ar="عبير العود الشرقي الفاخر في وعاء خشبي مصنوع يدويًا بفتيل خشبي.">Rich oriental oud in a handcrafted wooden vessel with a crackling wooden wick.</p>
+                    <p class="price" data-en="EGP 250" data-ar="250 ج.م">EGP 250</p>
+                    <div class="btn-actions">
+                        <button class="btn-card" onclick="openCheckout('Royal Oud', 250)" data-en="ORDER NOW" data-ar="اطلب الآن">ORDER NOW</button>
+                        <button class="btn-quick" onclick="openModal('Royal Oud', 'شمع صويا طبيعي مع أعمق نوتات العود الشرقي، مصبوبة داخل وعاء خشبي handcrafted مميز بفتيل خشبي يعزز التجربة الصوتية والعطرية.', '250 ج.م')" data-en="QUICK VIEW" data-ar="التفاصيل">QUICK VIEW</button>
+                    </div>
+                </div>
+
+                <!-- 3. Blue Night -->
+                <div class="card" data-category="oriental">
+                    <div class="img-container">
+                        <span class="badge-stock" data-en="In Stock" data-ar="متوفر">In Stock</span>
+                        <img src="./blue-night.jpeg" alt="NOVA Blue Night">
+                    </div>
+                    <div class="rating">★★★★★</div>
+                    <h3 data-en="Blue Night" data-ar="بلو نايت">Blue Night</h3>
+                    <p class="desc" data-en="Calm night fragrance in a custom handcrafted grey concrete vessel with lid." data-ar="عطر ليلي هادئ في وعاء كونكريت رمادي مصنع يدوياً بحرفية مع غطاء.">Calm night fragrance in a custom handcrafted grey concrete vessel with lid.</p>
+                    <p class="price" data-en="EGP 180" data-ar="180 ج.م">EGP 180</p>
+                    <div class="btn-actions">
+                        <button class="btn-card" onclick="openCheckout('Blue Night', 180)" data-en="ORDER NOW" data-ar="اطلب الآن">ORDER NOW</button>
+                        <button class="btn-quick" onclick="openModal('Blue Night', 'رائحة هادئة ومريحة للأعصاب مصبوبة يدوياً في حاوية كونكريت رمادية خرسانية مودرن مع غطاء مخصص وفتيل خشبي.', '180 ج.م')" data-en="QUICK VIEW" data-ar="التفاصيل">QUICK VIEW</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Quick View Modal -->
+        <div class="modal" id="productModal">
+            <div class="modal-content">
+                <span class="close-modal" onclick="closeModal()">&times;</span>
+                <h3 id="modalTitle" style="font-family: 'Cinzel', serif; margin-bottom: 12px; font-size: 22px;">Product Title</h3>
+                <p id="modalDesc" style="color: #666; font-size: 14px; margin-bottom: 20px;">Product description goes here.</p>
+                <p id="modalPrice" style="font-size: 20px; font-weight: bold; margin-bottom: 20px; color: #111;"></p>
+                <button class="btn-card" style="width:100%;" onclick="closeModal()" data-en="CLOSE" data-ar="إغلاق">CLOSE</button>
+            </div>
+        </div>
+
+        <!-- Checkout Form Modal -->
+        <div class="modal" id="checkoutModal">
+            <div class="modal-content">
+                <span class="close-modal" onclick="closeCheckout()">&times;</span>
+                <h3 style="font-family: 'Cinzel', serif; margin-bottom: 15px; font-size: 20px;">استكمال طلب الشراء</h3>
+                
+                <form id="orderForm" onsubmit="generateInvoice(event)">
+                    <div class="form-group">
+                        <label>الاسم بالكامل *</label>
+                        <input type="text" id="custName" required placeholder="أدخل اسمك الثلاثي">
+                    </div>
+
+                    <div class="form-group">
+                        <label>رقم الهاتف *</label>
+                        <input type="tel" id="custPhone" required placeholder="01x xxxx xxxx">
+                    </div>
+
+                    <div class="form-group">
+                        <label>المحافظة *</label>
+                        <select id="custGov" onchange="calculateShipping()" required>
+                            <option value="">اختر المحافظة...</option>
+                            <option value="القاهرة" data-shipping="45">القاهرة</option>
+                            <option value="الجيزة" data-shipping="45">الجيزة</option>
+                            <option value="القليوبية" data-shipping="45">القليوبية</option>
+                            <option value="الإسكندرية" data-shipping="55">الإسكندرية</option>
+                            <option value="البحيرة" data-shipping="60">البحيرة</option>
+                            <option value="الغربية" data-shipping="60">الغربية</option>
+                            <option value="الشرقية" data-shipping="60">الشرقية</option>
+                            <option value="المنوفية" data-shipping="60">المنوفية</option>
+                            <option value="الدقهلية" data-shipping="60">الدقهلية</option>
+                            <option value="كفر الشيخ" data-shipping="60">كفر الشيخ</option>
+                            <option value="دمياط" data-shipping="60">دمياط</option>
+                            <option value="بورسعيد" data-shipping="60">بورسعيد</option>
+                            <option value="الإسماعيلية" data-shipping="60">الإسماعيلية</option>
+                            <option value="السويس" data-shipping="60">السويس</option>
+                            <option value="الفيوم" data-shipping="70">الفيوم</option>
+                            <option value="بني سويف" data-shipping="70">بني سويف</option>
+                            <option value="المنيا" data-shipping="70">المنيا</option>
+                            <option value="أسيوط" data-shipping="75">أسيوط</option>
+                            <option value="سوهاج" data-shipping="75">سوهاج</option>
+                            <option value="قنا" data-shipping="80">قنا</option>
+                            <option value="الأقصر" data-shipping="80">الأقصر</option>
+                            <option value="أسوان" data-shipping="85">أسوان</option>
+                            <option value="مطروح" data-shipping="85">مطروح</option>
+                            <option value="البحر الأحمر" data-shipping="85">البحر الأحمر</option>
+                            <option value="الوادي الجديد" data-shipping="90">الوادي الجديد</option>
+                            <option value="شمال سيناء" data-shipping="90">شمال سيناء</option>
+                            <option value="جنوب سيناء" data-shipping="90">جنوب سيناء</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>العنوان التفصيلي *</label>
+                        <textarea id="custAddress" rows="2" required placeholder="المنطقة، اسم الشارع، رقم العمارة والشقة"></textarea>
+                    </div>
+
+                    <div class="summary-box">
+                        <div class="summary-line">
+                            <span>المنتج:</span>
+                            <strong id="summaryProduct">-</strong>
+                        </div>
+                        <div class="summary-line">
+                            <span>سعر المنتج:</span>
+                            <span id="summaryPrice">0 ج.م</span>
+                        </div>
+                        <div class="summary-line">
+                            <span>مصاريف الشحن البريدي:</span>
+                            <span id="summaryShipping" style="color: #8b6b4d; font-weight: 600;">اختر المحافظة</span>
+                        </div>
+                        <div class="summary-line total-line">
+                            <span>الإجمالي الكلي:</span>
+                            <strong id="summaryTotal" style="color: #8b6b4d;">0 ج.م</strong>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn-card" style="width:100%; background:#111; font-size: 13px;">تأكيد الطلب</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Printable & Downloadable Invoice Modal -->
+        <div class="modal" id="invoiceModal">
+            <div class="modal-content" style="max-width:650px;">
+                <span class="close-modal" onclick="closeInvoice()">&times;</span>
+                <div class="invoice-card" id="printableArea">
+                    <div class="invoice-header">
+                        <h2>NOVA</h2>
+                        <p class="tagline">HANDCRAFTED LUXURY SOY CANDLES</p>
+                    </div>
+                    
+                    <div class="inv-bar">
+                        <span>فاتورة شراء رسمية | OFFICIAL INVOICE</span>
+                        <span class="num" id="invNum">#NVC-2026-0001</span>
+                    </div>
+                    
+                    <p><strong>اسم العميل:</strong> <span id="invName"></span></p>
+                    <p><strong>رقم الهاتف:</strong> <span id="invPhone"></span></p>
+                    <p><strong>العنوان:</strong> <span id="invAddress"></span>, <span id="invGov"></span></p>
+                    <p><strong>تاريخ الطلب:</strong> <span id="invDate"></span></p>
+                    
+                    <div class="invoice-details">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>البيان</th>
+                                    <th>المبلغ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td id="invProd">المنتج</td>
+                                    <td id="invProdPrice">0 ج.م</td>
+                                </tr>
+                                <tr>
+                                    <td>مصاريف الشحن البريدي</td>
+                                    <td id="invShipPrice">0 ج.م</td>
+                                </tr>
+                                <tr>
+                                    <th>الإجمالي النهائي</th>
+                                    <th id="invTotalPrice" style="color:#8b6b4d; font-size:15px;">0 ج.م</th>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="care-instructions">
+                        <h4>✨ تعليمات العناية بشمعة NOVA الخاصة بك:</h4>
+                        <ul style="padding-right: 18px; line-height: 1.6;">
+                            <li>قص الفتيل الخشبي إلى طول 5 ملم قبل كل استخدام لضمان اشتعال هادئ.</li>
+                            <li>عند الاستخدام الأول، اترك الشمعة مشتعلة حتى يذوب السطح بالكامل.</li>
+                            <li>لا تترك الشمعة مشتعلة لأكثر من 4 ساعات متواصلة.</li>
+                        </ul>
+                    </div>
+
+                    <p style="text-align:center; font-size:11px; color:#777; margin-top:20px;">شكراً لتعاملكم مع NOVA | تابعونا على إنستغرام: @novacandles317</p>
+                </div>
+                
+                <button class="btn-card" style="width:100%; margin-top:15px; background:#8b6b4d;" onclick="downloadInvoicePDF()">تحميل الفاتورة (PDF) 📥</button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-logo">NOVA</div>
+            <p data-en="© 2026 NOVA Candles. All rights reserved." data-ar="© 2026 جميع الحقوق محفوظة لـ NOVA Candles.">© 2026 جميع الحقوق محفوظة لـ NOVA Candles.</p>
+        </footer>
+
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        let currentLang = 'en';
+        let selectedProduct = '';
+        let selectedPrice = 0;
+        let shippingCost = 0;
+
+        function enterStore() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('main-content').classList.add('visible');
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.body.className = currentLang === 'ar' ? 'lang-ar' : 'lang-en';
+
+            const elements = document.querySelectorAll('[data-en]');
+            elements.forEach(el => {
+                el.textContent = el.getAttribute(`data-${currentLang}`);
+            });
+        }
+
+        function filterProducts(category, e) {
+            const cards = document.querySelectorAll('.card');
+            const buttons = document.querySelectorAll('.filter-btn');
+
+            buttons.forEach(btn => btn.classList.remove('active'));
+            if(e) e.target.classList.add('active');
+
+            cards.forEach(card => {
+                if (category === 'all' || card.getAttribute('data-category') === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function openModal(title, desc, price) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalDesc').textContent = desc;
+            document.getElementById('modalPrice').textContent = price;
+            document.getElementById('productModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('productModal').classList.remove('active');
+        }
+
+        function openCheckout(productName, price) {
+            selectedProduct = productName;
+            selectedPrice = price;
+            
+            document.getElementById('summaryProduct').textContent = productName;
+            document.getElementById('summaryPrice').textContent = price + " ج.م";
+            
+            calculateShipping();
+            document.getElementById('checkoutModal').classList.add('active');
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkoutModal').classList.remove('active');
+        }
+
+        function closeInvoice() {
+            document.getElementById('invoiceModal').classList.remove('active');
+        }
+
+        function calculateShipping() {
+            const govSelect = document.getElementById('custGov');
+            const selectedOption = govSelect.options[govSelect.selectedIndex];
+            
+            if (selectedOption.value) {
+                shippingCost = parseInt(selectedOption.getAttribute('data-shipping'));
+                document.getElementById('summaryShipping').textContent = shippingCost + " ج.م";
+                const total = selectedPrice + shippingCost;
+                document.getElementById('summaryTotal').textContent = total + " ج.م";
+            } else {
+                shippingCost = 0;
+                document.getElementById('summaryShipping').textContent = "اختر المحافظة";
+                document.getElementById('summaryTotal').textContent = selectedPrice + " ج.م";
+            }
+        }
+
+        function generateInvoice(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('custName').value;
+            const phone = document.getElementById('custPhone').value;
+            const govSelect = document.getElementById('custGov');
+            const gov = govSelect.options[govSelect.selectedIndex].value;
+            const address = document.getElementById('custAddress').value;
+
+            if (!gov) {
+                alert('يرجى اختيار المحافظة لحساب مصاريف الشحن.');
+                return;
+            }
+
+            const total = selectedPrice + shippingCost;
+            const orderDate = new Date().toLocaleDateString('ar-EG', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            const randomNum = Math.floor(1000 + Math.random() * 9000);
+            const orderId = `#NVC-2026-${randomNum}`;
+
+            // تعبئة البيانات داخل الفاتورة
+            document.getElementById('invNum').textContent = orderId;
+            document.getElementById('invName').textContent = name;
+            document.getElementById('invPhone').textContent = phone;
+            document.getElementById('invGov').textContent = gov;
+            document.getElementById('invAddress').textContent = address;
+            document.getElementById('invDate').textContent = orderDate;
+
+            document.getElementById('invProd').textContent = selectedProduct;
+            document.getElementById('invProdPrice').textContent = selectedPrice + " ج.م";
+            document.getElementById('invShipPrice').textContent = shippingCost + " ج.م";
+            document.getElementById('invTotalPrice').textContent = total + " ج.م";
+
+            // تغيير حالة الزر أثناء الإرسال
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.textContent = 'جاري إرسال الطلب...';
+            submitBtn.disabled = true;
+
+            // البيانات المرسلة عبر EmailJS
+            const templateParams = {
+                order_id: orderId,
+                to_name: name,
+                phone: phone,
+                governorate: gov,
+                address: address,
+                product: selectedProduct,
+                price: selectedPrice + " ج.م",
+                shipping: shippingCost + " ج.م",
+                total: total + " ج.م"
+            };
+
+            // استبدل 'YOUR_SERVICE_ID' و 'YOUR_TEMPLATE_ID' بالقيم الخاصة بك في EmailJS
+            emailjs.send('service_fktiklz', 'template_kgq59nb', templateParams)
+                .then(function(response) {
+                    console.log('Order email sent successfully!', response.status, response.text);
+                }, function(error) {
+                    console.log('EmailJS Error:', error);
+                })
+                .finally(function() {
+                    submitBtn.textContent = 'تأكيد الطلب';
+                    submitBtn.disabled = false;
+                    closeCheckout();
+                    document.getElementById('invoiceModal').classList.add('active');
+                });
+        }
+
+        function downloadInvoicePDF() {
+            const element = document.getElementById('printableArea');
+            const invoiceNum = document.getElementById('invNum').textContent.trim();
+
+            const opt = {
+                margin:       [10, 10, 10, 10],
+                filename:     `NOVA_Invoice_${invoiceNum}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>
