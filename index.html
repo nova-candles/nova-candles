@@ -11,15 +11,14 @@
     
     <!-- EmailJS SDK -->
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <!-- html2pdf Library for Reliable PDF Download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
     <script type="text/javascript">
         (function() {
-            // ضع مفتاح Public Key الخاص بك هنا بعد التسجيل في EmailJS
             emailjs.init("vbY6Vfy6J5MLMr-X-");
         })();
     </script>
-
-    <!-- html2pdf Library for Direct PDF Download -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -76,7 +75,7 @@
         .lang-switch:hover { background: #8b6b4d; color: #fff; }
 
         /* Features Bar */
-        .features { display: flex; justify-style: space-around; flex-wrap: wrap; padding: 20px 8%; background-color: #f4eee7; border-bottom: 1px solid #eae2d6; }
+        .features { display: flex; justify-content: space-around; flex-wrap: wrap; padding: 20px 8%; background-color: #f4eee7; border-bottom: 1px solid #eae2d6; }
         .feature-item { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: #666; font-weight: 500; display: flex; align-items: center; gap: 8px; }
 
         /* Products Section Header */
@@ -267,7 +266,7 @@
                     </div>
                 </div>
 
-                <!-- 3. Blue Night -->
+                <!-- 3. Blue Night (Updated to local image path) -->
                 <div class="card" data-category="oriental">
                     <div class="img-container">
                         <span class="badge-stock" data-en="In Stock" data-ar="متوفر">In Stock</span>
@@ -380,13 +379,11 @@
         <!-- Printable & Downloadable Invoice Modal -->
         <div class="modal" id="invoiceModal">
             <div class="modal-content" style="max-width:650px;">
-                <span class="close-modal" onclick="closeInvoice()">&times;</span>
                 <div class="invoice-card" id="printableArea">
                     <div class="invoice-header">
                         <h2>NOVA</h2>
                         <p class="tagline">HANDCRAFTED LUXURY SOY CANDLES</p>
                     </div>
-                    
                     <div class="inv-bar">
                         <span>فاتورة شراء رسمية | OFFICIAL INVOICE</span>
                         <span class="num" id="invNum">#NVC-2026-0001</span>
@@ -434,7 +431,8 @@
                     <p style="text-align:center; font-size:11px; color:#777; margin-top:20px;">شكراً لتعاملكم مع NOVA | تابعونا على إنستغرام: @novacandles317</p>
                 </div>
                 
-                <button class="btn-card" style="width:100%; margin-top:15px; background:#8b6b4d;" onclick="downloadInvoicePDF()">تحميل الفاتورة (PDF) 📥</button>
+                <button class="btn-card" id="downloadPdfBtn" style="width:100%; margin-top:15px; background:#8b6b4d;" onclick="downloadInvoicePDF()">تحميل الفاتورة (PDF) 📥</button>
+                <button class="btn" style="width:100%; margin-top: 8px; background: #333; color: #fff; padding: 10px; border:none; border-radius:2px; cursor:pointer;" onclick="closeInvoice()">إغلاق</button>
             </div>
         </div>
 
@@ -553,7 +551,6 @@
             const randomNum = Math.floor(1000 + Math.random() * 9000);
             const orderId = `#NVC-2026-${randomNum}`;
 
-            // تعبئة البيانات داخل الفاتورة
             document.getElementById('invNum').textContent = orderId;
             document.getElementById('invName').textContent = name;
             document.getElementById('invPhone').textContent = phone;
@@ -566,30 +563,31 @@
             document.getElementById('invShipPrice').textContent = shippingCost + " ج.م";
             document.getElementById('invTotalPrice').textContent = total + " ج.م";
 
-            // تغيير حالة الزر أثناء الإرسال
             const submitBtn = document.getElementById('submitBtn');
             submitBtn.textContent = 'جاري إرسال الطلب...';
             submitBtn.disabled = true;
 
-            // البيانات المرسلة عبر EmailJS
             const templateParams = {
-                order_id: orderId,
-                to_name: name,
+                customer_name: name,
+                customer_phone: phone,
+                customer_gov: gov,
+                customer_address: address,
+                product_name: selectedProduct,
+                product_price: selectedPrice + " ج.م",
+                shipping_cost: shippingCost + " ج.م",
+                total_price: total + " ج.م",
+                invoice_number: orderId,
+                order_date: orderDate,
+                name: name,
                 phone: phone,
-                governorate: gov,
-                address: address,
-                product: selectedProduct,
-                price: selectedPrice + " ج.م",
-                shipping: shippingCost + " ج.م",
-                total: total + " ج.م"
+                message: `طلب منتج: ${selectedProduct} - السعر: ${selectedPrice} ج.م - الشحن: ${gov} (${address}) - الإجمالي: ${total} ج.م`
             };
 
-            // استبدل 'YOUR_SERVICE_ID' و 'YOUR_TEMPLATE_ID' بالقيم الخاصة بك في EmailJS
             emailjs.send('service_fktiklz', 'template_kgq59nb', templateParams)
                 .then(function(response) {
-                    console.log('Order email sent successfully!', response.status, response.text);
+                    console.log('تم الإرسال بنجاح!', response.status, response.text);
                 }, function(error) {
-                    console.log('EmailJS Error:', error);
+                    console.log('حدث خطأ أثناء الإرسال:', error);
                 })
                 .finally(function() {
                     submitBtn.textContent = 'تأكيد الطلب';
@@ -601,17 +599,34 @@
 
         function downloadInvoicePDF() {
             const element = document.getElementById('printableArea');
-            const invoiceNum = document.getElementById('invNum').textContent.trim();
+            const btn = document.getElementById('downloadPdfBtn');
+            
+            btn.textContent = 'جاري التحميل... ⏳';
+            btn.disabled = true;
 
             const opt = {
-                margin:       [10, 10, 10, 10],
-                filename:     `NOVA_Invoice_${invoiceNum}.pdf`,
+                margin:       10,
+                filename:     'Nova-Candles-Invoice.pdf',
                 image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2, useCORS: true },
+                html2canvas:  { 
+                    scale: 2, 
+                    useCORS: true, 
+                    letterRendering: true
+                },
                 jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
 
-            html2pdf().set(opt).from(element).save();
+            setTimeout(() => {
+                html2pdf().from(element).set(opt).save().then(() => {
+                    btn.textContent = 'تحميل الفاتورة (PDF) 📥';
+                    btn.disabled = false;
+                }).catch(err => {
+                    console.error(err);
+                    btn.textContent = 'تحميل الفاتورة (PDF) 📥';
+                    btn.disabled = false;
+                    alert('حدث خطأ أثناء التحميل.');
+                });
+            }, 500);
         }
     </script>
 </body>
