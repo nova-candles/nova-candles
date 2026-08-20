@@ -266,7 +266,7 @@
                     </div>
                 </div>
 
-                <!-- 3. Blue Night (Updated to local image path) -->
+                <!-- 3. Blue Night -->
                 <div class="card" data-category="oriental">
                     <div class="img-container">
                         <span class="badge-stock" data-en="In Stock" data-ar="متوفر">In Stock</span>
@@ -597,6 +597,7 @@
                 });
         }
 
+        // دالة التحميل المُحدثة خصيصاً لتفادي الشاشة البيضا على الهواتف
         function downloadInvoicePDF() {
             const element = document.getElementById('printableArea');
             const btn = document.getElementById('downloadPdfBtn');
@@ -605,13 +606,14 @@
             btn.disabled = true;
 
             const opt = {
-                margin:       10,
+                margin:       5,
                 filename:     'Nova-Candles-Invoice.pdf',
-                image:        { type: 'jpeg', quality: 0.98 },
+                image:        { type: 'jpeg', quality: 0.95 },
                 html2canvas:  { 
                     scale: 2, 
                     useCORS: true, 
-                    letterRendering: true
+                    letterRendering: true,
+                    scrollY: 0
                 },
                 jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
@@ -626,7 +628,7 @@
                     btn.disabled = false;
                     alert('حدث خطأ أثناء التحميل.');
                 });
-            }, 500);
+            }, 1000);
         }
     </script>
 </body>
